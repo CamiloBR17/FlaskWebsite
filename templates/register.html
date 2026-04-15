@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro | Cyber Access</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #030812;
+            --panel: rgba(4, 10, 20, 0.92);
+            --line: rgba(0, 200, 255, 0.16);
+            --accent: #22d3ee;
+            --accent-soft: #67e8f9;
+            --text: #e6fbff;
+            --muted: #9eb4c2;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle at bottom right, rgba(34,211,238,0.07), transparent 30%), var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .matrix-bg {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(34,211,238,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(34,211,238,0.025) 1px, transparent 1px);
+            background-size: 32px 32px;
+            animation: gridMove 16s linear infinite;
+            pointer-events: none;
+        }
+
+        .scanline {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(to bottom, transparent 0%, rgba(34,211,238,0.03) 50%, transparent 100%);
+            background-size: 100% 7px;
+            pointer-events: none;
+            opacity: 0.25;
+        }
+
+        @keyframes gridMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(32px); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { text-shadow: 0 0 8px rgba(34,211,238,0.25); }
+            50% { text-shadow: 0 0 16px rgba(34,211,238,0.45); }
+        }
+
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            background: rgba(2, 8, 14, 0.82);
+            border-bottom: 1px solid rgba(34,211,238,0.12);
+            backdrop-filter: blur(8px);
+        }
+
+        .brand {
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: 1px;
+            animation: pulseGlow 2.6s infinite;
+        }
+
+        .status {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .wrapper {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 2;
+            margin-top: 40px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 34px 30px;
+            box-shadow: 0 0 35px rgba(34,211,238,0.08);
+            backdrop-filter: blur(10px);
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(34,211,238,0.08);
+            border: 1px solid rgba(34,211,238,0.18);
+            color: var(--accent-soft);
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 31px;
+            color: var(--accent-soft);
+            margin-bottom: 10px;
+            animation: pulseGlow 2.8s infinite;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            line-height: 1.75;
+            margin-bottom: 28px;
+        }
+
+        .terminal-line {
+            font-family: Consolas, monospace;
+            color: var(--accent);
+            margin-bottom: 22px;
+            animation: blinkSoft 1.4s infinite;
+        }
+
+        @keyframes blinkSoft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+
+        .message {
+            background: rgba(255, 80, 80, 0.08);
+            border: 1px solid rgba(255, 80, 80, 0.22);
+            color: #ffb4b4;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            color: #d4f7ff;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border-radius: 14px;
+            border: 1px solid rgba(34,211,238,0.14);
+            background: rgba(8, 15, 25, 0.95);
+            color: white;
+            outline: none;
+            transition: 0.25s ease;
+        }
+
+        input:focus {
+            border-color: rgba(34,211,238,0.45);
+            box-shadow: 0 0 0 4px rgba(34,211,238,0.07);
+        }
+
+        .actions {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px 18px;
+            border: none;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #06b6d4, #67e8f9);
+            color: #031018;
+            box-shadow: 0 0 18px rgba(34,211,238,0.24);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 0 28px rgba(34,211,238,0.34);
+        }
+
+        .links {
+            text-align: center;
+            margin-top: 28px;
+            line-height: 1.9;
+            color: var(--muted);
+        }
+
+        .links a {
+            color: #8bffb3;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .links a:hover {
+            text-shadow: 0 0 12px rgba(139,255,179,0.45);
+        }
+
+        .footer-text {
+            margin-top: 22px;
+            text-align: center;
+            color: #5e6f78;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    <div class="scanline"></div>
+
+    <div class="topbar">
+        <div class="brand">CYBER ACCESS</div>
+        <div class="status">User registration node</div>
+    </div>
+
+    <div class="wrapper">
+        <div class="panel">
+            <div class="tag">🧾 Alta de usuario</div>
+            <h1>Crear cuenta</h1>
+            <p class="subtitle">
+                Registra un nuevo usuario para acceder al sistema y consultar el panel de información de ciberseguridad.
+            </p>
+
+            <div class="terminal-line">> creating_new_user...</div>
+
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="message">
+                  {% for message in messages %}
+                    <p>{{ message }}</p>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST">
+                <div class="field">
+                    <label for="username">Nombre de usuario</label>
+                    <input type="text" id="username" name="username" placeholder="Elige un nombre de usuario" required>
+                </div>
+
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" name="password" placeholder="Crea una contraseña" required>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" type="submit">Registrar usuario</button>
+                </div>
+            </form>
+
+            <div class="links">
+                <p>¿Ya tienes una cuenta?</p>
+                <a href="{{ url_for('login') }}">Volver al inicio de sesión</a>
+            </div>
+
+            <div class="footer-text">Flask + SQLite | Registration interface</div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel principal | Matrix Cyber Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #010403;
+            --panel: rgba(3, 12, 8, 0.94);
+            --panel-soft: rgba(8, 24, 16, 0.92);
+            --line: rgba(74, 222, 128, 0.14);
+            --accent: #4ade80;
+            --accent-soft: #bbf7d0;
+            --text: #d1fae5;
+            --muted: #8ecfa8;
+            --danger: #ef4444;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at top, rgba(74,222,128,0.08), transparent 25%),
+                linear-gradient(180deg, #010403, #03110a 45%, #020705);
+            color: var(--text);
+            line-height: 1.7;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .matrix-bg {
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(74,222,128,0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(74,222,128,0.03) 1px, transparent 1px);
+            background-size: 34px 34px;
+            animation: gridMove 16s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .scanline {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                transparent 0%,
+                rgba(74,222,128,0.025) 50%,
+                transparent 100%
+            );
+            background-size: 100% 8px;
+            pointer-events: none;
+            opacity: 0.22;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            from { transform: translateY(0); }
+            to { transform: translateY(34px); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { text-shadow: 0 0 8px rgba(74,222,128,0.2); }
+            50% { text-shadow: 0 0 18px rgba(74,222,128,0.35); }
+        }
+
+        @keyframes blinkSoft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 24px;
+            background: rgba(2, 10, 6, 0.84);
+            border-bottom: 1px solid rgba(74,222,128,0.12);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            color: var(--accent);
+            font-weight: 800;
+            letter-spacing: 1px;
+            animation: pulseGlow 2.8s infinite;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 14px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            transition: 0.25s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-soft);
+            background: rgba(74,222,128,0.07);
+        }
+
+        header {
+            position: relative;
+            z-index: 1;
+            padding: 58px 20px 36px;
+            border-bottom: 1px solid rgba(74,222,128,0.08);
+        }
+
+        .header-content {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        .header-badge {
+            display: inline-block;
+            margin-bottom: 18px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(74,222,128,0.08);
+            border: 1px solid rgba(74,222,128,0.18);
+            color: var(--accent-soft);
+            font-size: 13px;
+        }
+
+        header h1 {
+            font-size: 42px;
+            color: var(--accent-soft);
+            margin-bottom: 12px;
+            animation: pulseGlow 3s infinite;
+        }
+
+        header p {
+            max-width: 760px;
+            color: var(--muted);
+            font-size: 17px;
+        }
+
+        .terminal-line {
+            margin-top: 18px;
+            font-family: Consolas, monospace;
+            color: var(--accent);
+            animation: blinkSoft 1.5s infinite;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1150px;
+            margin: 30px auto;
+            padding: 0 20px 50px;
+        }
+
+        .welcome-card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            box-shadow: 0 0 30px rgba(74,222,128,0.07);
+            border-radius: 22px;
+            padding: 28px;
+            margin-bottom: 30px;
+        }
+
+        .welcome-card h2 {
+            color: var(--accent-soft);
+            font-size: 29px;
+            margin-bottom: 8px;
+        }
+
+        .welcome-card p {
+            color: var(--muted);
+        }
+
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-top: 24px;
+        }
+
+        .stat-box {
+            background: var(--panel-soft);
+            border: 1px solid rgba(74,222,128,0.12);
+            border-radius: 16px;
+            padding: 18px;
+            transition: 0.25s ease;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(74,222,128,0.1);
+        }
+
+        .stat-icon {
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .stat-box strong {
+            display: block;
+            color: var(--accent-soft);
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .stat-box span {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.25fr 0.75fr;
+            gap: 28px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 26px;
+            box-shadow: 0 0 24px rgba(74,222,128,0.05);
+        }
+
+        .card h3 {
+            color: var(--accent-soft);
+            font-size: 25px;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: var(--muted);
+            margin-bottom: 14px;
+        }
+
+        .news-highlight {
+            margin-top: 16px;
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(20,83,45,0.16);
+            border: 1px solid rgba(74,222,128,0.14);
+        }
+
+        .news-highlight h4 {
+            color: var(--accent-soft);
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .news-highlight ul {
+            padding-left: 20px;
+            margin-top: 12px;
+        }
+
+        .news-highlight li {
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .mini-stat {
+            background: rgba(20,83,45,0.15);
+            border: 1px solid rgba(74,222,128,0.14);
+            border-radius: 16px;
+            padding: 18px;
+            margin-bottom: 18px;
+            transition: 0.25s ease;
+        }
+
+        .mini-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 18px rgba(74,222,128,0.08);
+        }
+
+        .mini-stat strong {
+            display: block;
+            color: var(--accent);
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .mini-stat span {
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .insight-box {
+            margin-top: 22px;
+            padding: 18px;
+            border-radius: 16px;
+            background: rgba(20,83,45,0.14);
+            border-left: 4px solid var(--accent);
+        }
+
+        .insight-box strong {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent-soft);
+        }
+
+        .top10-card {
+            margin-top: 30px;
+        }
+
+        .top10-list {
+            display: grid;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .attack-item {
+            padding: 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(74,222,128,0.12);
+            background: rgba(3,18,10,0.96);
+            transition: 0.25s ease;
+        }
+
+        .attack-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(74,222,128,0.12);
+            border-color: rgba(74,222,128,0.22);
+        }
+
+        .attack-item h4 {
+            color: var(--accent-soft);
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .attack-item p {
+            color: var(--muted);
+            margin-bottom: 0;
+        }
+
+        .footer-actions {
+            margin-top: 34px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .btn {
+            display: inline-block;
+            text-decoration: none;
+            padding: 14px 22px;
+            border-radius: 14px;
+            font-weight: 700;
+            transition: 0.25s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #16a34a, #4ade80);
+            color: #03130a;
+            box-shadow: 0 0 18px rgba(74,222,128,0.18);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 0 28px rgba(74,222,128,0.28);
+        }
+
+        .btn-danger {
+            background: linear-gradient(90deg, #b91c1c, #ef4444);
+            color: white;
+            box-shadow: 0 0 18px rgba(239,68,68,0.14);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 0 28px rgba(239,68,68,0.24);
+        }
+
+        footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 24px;
+            color: #6ee7b7;
+            font-size: 14px;
+        }
+
+        @media (max-width: 980px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            header h1 {
+                font-size: 34px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg"></div>
+    <div class="scanline"></div>
+
+    <div class="topbar">
+        <div class="brand">MATRIX CYBER DASHBOARD</div>
+        <div class="nav-links">
+            <a href="#noticia">Noticia</a>
+            <a href="#panorama">Panorama 2025</a>
+            <a href="#top10">Top 10</a>
+            <a href="{{ url_for('logout') }}">Salir</a>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <div class="header-badge">🟢 Secure environment initialized</div>
+            <h1>Panel de Ciberseguridad</h1>
+            <p>
+                Bienvenido al sistema. Aquí puedes consultar una noticia reciente de ciberataque,
+                tendencias del panorama actual y una selección de ataques e incidentes destacados.
+            </p>
+            <div class="terminal-line">> access_granted / loading_security_dashboard...</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="welcome-card">
+            <h2>Acceso autorizado, {{ username }}</h2>
+            <p>
+                Has iniciado sesión correctamente. Este entorno presenta información relacionada con brechas de datos,
+                ransomware, vulnerabilidades, phishing y otros incidentes relevantes del panorama de ciberseguridad.
+            </p>
+
+            <div class="quick-stats">
+                <div class="stat-box">
+                    <div class="stat-icon">🛡️</div>
+                    <strong>1M</strong>
+                    <span>miembros afectados en Basic-Fit</span>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">⚠️</div>
+                    <strong>44%</strong>
+                    <span>de brechas con ransomware</span>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">🌐</div>
+                    <strong>30%</strong>
+                    <span>involucraron terceros</span>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-icon">🔓</div>
+                    <strong>34%</strong>
+                    <span>aumentó la explotación de vulnerabilidades</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="grid">
+            <div class="card" id="noticia">
+                <h3>📰 Noticia reciente de ciberataque</h3>
+                <p>
+                    Esta sección muestra una noticia reciente relacionada con una filtración de datos de alto impacto.
+                </p>
+
+                <div class="news-highlight">
+                    <h4>Brecha de datos en Basic-Fit</h4>
+                    <p>
+                        Basic-Fit informó una filtración que afectó aproximadamente a 1 millón de miembros.
+                        Entre los datos comprometidos se reportaron nombres, fechas de nacimiento, datos de contacto
+                        y datos bancarios. La empresa indicó que detectó el acceso no autorizado mediante monitoreo
+                        interno y actuó con rapidez para contener el incidente.
+                    </p>
+
+                    <ul>
+                        <li><strong>Empresa afectada:</strong> Basic-Fit</li>
+                        <li><strong>Fecha reportada:</strong> abril de 2026</li>
+                        <li><strong>Personas afectadas:</strong> aproximadamente 1 millón</li>
+                        <li><strong>Riesgo principal:</strong> exposición de datos personales y posibles ataques de phishing</li>
+                    </ul>
+                </div>
+
+                <div class="insight-box">
+                    <strong>Aprendizaje clave</strong>
+                    <p>
+                        Este caso demuestra que cualquier organización que almacene datos personales o financieros
+                        necesita medidas de monitoreo, protección, detección temprana y respuesta rápida.
+                    </p>
+                </div>
+            </div>
+
+            <aside class="card" id="panorama">
+                <h3>📊 Panorama 2025</h3>
+
+                <div class="mini-stat">
+                    <strong>30%</strong>
+                    <span>de las brechas analizadas involucraron terceros</span>
+                </div>
+
+                <div class="mini-stat">
+                    <strong>34%</strong>
+                    <span>aumentó la explotación de vulnerabilidades como punto de acceso inicial</span>
+                </div>
+
+                <div class="mini-stat">
+                    <strong>44%</strong>
+                    <span>de las brechas incluyeron ransomware</span>
+                </div>
+
+                <div class="insight-box">
+                    <strong>Tendencias dominantes</strong>
+                    <p>
+                        En 2025 destacaron el ransomware, el abuso de credenciales, la explotación de vulnerabilidades,
+                        las brechas por terceros y la ingeniería social.
+                    </p>
+                </div>
+            </aside>
+        </section>
+
+        <section class="card top10-card" id="top10">
+            <h3>💥 Top 10 de ciberataques destacados de 2025</h3>
+            <p>
+                A continuación se presenta una selección de incidentes y amenazas relevantes del año 2025.
+            </p>
+
+            <div class="top10-list">
+                <div class="attack-item">
+                    <h4>1. Ataque a Marks & Spencer</h4>
+                    <p>Provocó interrupciones importantes en pedidos y operaciones comerciales.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>2. Ataque a Co-op</h4>
+                    <p>Se reportó extracción de datos de clientes y afectaciones operativas considerables.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>3. Brecha de datos en Adidas</h4>
+                    <p>Se comprometió información de consumidores a través de un proveedor externo.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>4. Incidente en Aflac</h4>
+                    <p>La aseguradora investigó una intrusión con posible exposición de datos sensibles.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>5. Ataque a DeepSeek</h4>
+                    <p>La compañía restringió temporalmente registros tras detectar actividad maliciosa.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>6. Ransomware</h4>
+                    <p>Se mantuvo como una de las amenazas más importantes del año.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>7. Explotación de vulnerabilidades</h4>
+                    <p>El abuso de fallas de seguridad aumentó notablemente durante 2025.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>8. Robo y abuso de credenciales</h4>
+                    <p>Las credenciales comprometidas siguieron siendo una vía frecuente de acceso inicial.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>9. Brechas por terceros</h4>
+                    <p>Los proveedores externos fueron una fuente creciente de exposición y compromiso.</p>
+                </div>
+
+                <div class="attack-item">
+                    <h4>10. Phishing e ingeniería social</h4>
+                    <p>El engaño al usuario continuó siendo una técnica central para los atacantes.</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="footer-actions">
+            <a class="btn btn-primary" href="{{ url_for('home') }}">Inicio</a>
+            <a class="btn btn-danger" href="{{ url_for('logout') }}">Cerrar sesión</a>
+        </div>
+    </main>
+
+    <footer>
+        Sistema desarrollado con Flask, SQLite y HTML/CSS.
+    </footer>
+</body>
+</html>
